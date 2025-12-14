@@ -1,0 +1,301 @@
+---
+title: "Dylan Harper Rim Finishing Comparison to Rookie Derrick Rose and John Wall"
+author: "Frank Noonan"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    df_print: paged
+    code_folding: hide
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  cache = FALSE,
+  fig.width = 10,
+  fig.height = 8
+)
+```
+
+# Libraries
+
+```{r libraries}
+library(frankr)
+library(dplyr)
+library(ggplot2)
+library(purrr)
+library(ggplot2)
+library(ggimage)
+library(ggtext)
+library(showtext)
+font_add_google("Montserrat", "mont")
+showtext_opts(dpi = 300)
+showtext_auto()
+```
+
+# Options
+
+```{r}
+start_year <- 2008 # Rose's Rookie Season
+end_year <- 2026
+
+season_range <- generate_season_strings(start_year, end_year)
+```
+
+# Get Shot Location Data
+
+```{r}
+# params <-
+#   list(College="",Conference="",Country="",DateFrom="",DateTo="",
+#   DistanceRange="By Zone",Division="",DraftPick="",DraftYear="",GameScope="",
+#   GameSegment="",Height="",ISTRound="",LastNGames="0",Location="",
+#   MeasureType="Base",Month="0",OpponentTeamID="0",Outcome="",PORound="0",
+#   PaceAdjust="N",PerMode="Totals",Period="0",PlayerExperience="",
+#   PlayerPosition="",PlusMinus="N",Rank="N",Season="2025-26",SeasonSegment="",
+#   SeasonType="Regular Season",ShotClockRange="",StarterBench="",TeamID="0",
+#   VsConference="",VsDivision="",Weight="")
+# 
+# get_nba_com_player_shot_location_data <-
+#   function (url, params, idx = 1, ignore_ranks = F)
+#   {
+#     resultSet <-
+#       httr::GET(
+#         url = url,
+#         httr::add_headers(.headers = nba_com_headers), 
+#         query = params
+#       ) %>%
+#       httr::content() %>%
+#       .[["resultSets"]]
+#   
+#     df <-
+#       resultSet %>%
+#       .[["rowSet"]] %>%
+#       data.table::rbindlist() %>%
+#       as.data.frame %>% 
+#       setNames(
+#         resultSet %>%
+#         .[["headers"]] %>%
+#         .[[2]] %>% .[["columnNames"]]
+#       )
+#     if (ignore_ranks) {
+#       df <- df[, !grepl("_RANK", names(df))]
+#     }
+#     return(df)
+#   }
+# 
+# get_nba_com_player_shot_location_data_by_season <-
+#   function(season)
+#   {
+#     message(
+#       paste0(
+#         "Getting Player Shot Location Data for the ",
+#         season, " Regular Season..."
+#       )
+#     )
+#     
+#     Sys.sleep(1.6)
+#     
+#     params$Season <- season
+#     
+#     get_nba_com_player_shot_location_data(
+#       "https://stats.nba.com/stats/leaguedashplayershotlocations",
+#       params
+#     ) %>%
+#     .[,1:9] %>%
+#     mutate(
+#       SEASON = season
+#     )
+#   }
+# 
+# df_raw <-
+#   purrr::map_dfr(
+#     season_range,
+#     get_nba_com_player_shot_location_data_by_season
+#   )
+# ```
+# 
+# # Get Player Bios
+# 
+# ```{r}
+# params <- list(
+#   College = "", Conference = "", Country = "", DateFrom = "", DateTo = "",
+#   Division = "", DraftPick = "", DraftYear = "", GameScope = "", GameSegment = "",
+#   Height = "", ISTRound = "", LastNGames = "0", LeagueID = "00", Location = "",
+#   Month = "0", OpponentTeamID = "0", Outcome = "", PORound = "0",
+#   PerMode = "PerGame", Period = "0", PlayerExperience = "", PlayerPosition = "",
+#   Season = "2025-26", SeasonSegment = "", SeasonType = "Regular Season",
+#   ShotClockRange = "", StarterBench = "", TeamID = "0", VsConference = "",
+#   VsDivision = "", Weight = ""
+# )
+# 
+# get_player_bios_by_season <- function(season)
+# {
+#   message(
+#     paste0(
+#       "Getting Player Bios for the ",
+#       season, " Season..."
+#     )
+#   )
+#   
+#   Sys.sleep(1.6)
+#   
+#   params$Season <- season
+#   
+#   get_nba_com_table(
+#     "https://stats.nba.com/stats/leaguedashplayerbiostats",
+#     params
+#   ) %>%
+#   mutate(
+#     SEASON = season
+#   )
+# }
+# 
+# df_bios <-
+#   purrr::map_dfr(
+#     season_range,
+#     get_player_bios_by_season
+#   )
+# ```
+# 
+# # Get Possession Data
+# 
+# ```{r}
+# params <-
+#   list(College="",Conference="",Country="",DateFrom="",DateTo="",Division="",
+#   DraftPick="",DraftYear="",GameScope="",GameSegment="",Height="",ISTRound="",
+#   LastNGames="0",LeagueID="00",Location="",MeasureType="Advanced",Month="0",
+#   OpponentTeamID="0",Outcome="",PORound="0",PaceAdjust="N",PerMode="PerGame",
+#   Period="0",PlayerExperience="",PlayerPosition="",PlusMinus="N",Rank="N",
+#   Season="2025-26",SeasonSegment="",SeasonType="Regular Season",
+#   ShotClockRange="",StarterBench="",TeamID="0",VsConference="",VsDivision="",
+#   Weight="")
+# 
+# get_player_poss_by_season <- function(season)
+# {
+#   message(
+#     paste0(
+#       "Getting Player Possession Data for the ",
+#       season, " Season..."
+#     )
+#   )
+#   
+#   Sys.sleep(1.6)
+#   
+#   params$Season <- season
+#   
+#   get_nba_com_table(
+#     "https://stats.nba.com/stats/leaguedashplayerstats",
+#     params
+#   ) %>%
+#   mutate(
+#     SEASON = season
+#   )
+# }
+# 
+# df_poss <-
+#   purrr::map_dfr(
+#     season_range,
+#     get_player_poss_by_season
+#   )
+```
+
+# Load Data
+
+```{r}
+df_raw <- readRDS("df_raw.rds")
+df_bios <- readRDS("df_bios.rds")
+df_poss <- readRDS("df_poss.rds")
+```
+
+# Clean Data
+
+```{r clean_data}
+df_clean <-
+  inner_join(
+    df_bios,
+    df_raw,
+    by = c("PLAYER_ID", "SEASON")
+  ) %>%
+  inner_join(
+    .,
+    df_poss,
+    by = c("PLAYER_ID", "SEASON")
+  ) %>%
+  mutate(
+    across(where(is.numeric), ~ifelse(is.na(.), 0, .))) %>%
+  select(
+    ID = PLAYER_ID,
+    SEASON,
+    PLAYER = PLAYER_NAME,
+    TEAM = TEAM_ABBREVIATION,
+    HT = PLAYER_HEIGHT_INCHES,
+    RIM_FGM = FGM.x,
+    RIM_FGA = FGA.x,
+    RIM_FG_PCT = FG_PCT.x,
+    POSS
+  )
+```
+
+# Possession Adjustment
+
+```{r}
+df <-
+  df_clean %>%
+  mutate(
+    HT_ETLT_77 = HT <= 77,
+    RIM_FGM_100 = RIM_FGM / POSS * 100,
+    RIM_FGA_100 = RIM_FGA / POSS * 100,
+    .after = HT
+  ) %>%
+  group_by(SEASON, HT_ETLT_77) %>%
+  mutate(
+    SEAS_AND_HT_AVG_RIM_FGM_100 = weighted.mean(RIM_FGM_100, POSS),
+    SEAS_AND_HT_AVG_RIM_FGA_100 = weighted.mean(RIM_FGA_100, POSS),
+    SEAS_AND_HT_AVG_RIM_FG_PCT = weighted.mean(RIM_FG_PCT, RIM_FGA),
+    rRIM_FGM_100 = RIM_FGM_100 - SEAS_AND_HT_AVG_RIM_FGM_100,
+    rRIM_FGA_100 = RIM_FGA_100 - SEAS_AND_HT_AVG_RIM_FGA_100,
+    rRIM_FG_PCT = RIM_FG_PCT - SEAS_AND_HT_AVG_RIM_FG_PCT
+  ) %>%
+  ungroup %>%
+  select(
+    -RIM_FGM, -RIM_FGA
+  )
+```
+
+# View Data
+
+```{r}
+df_view <-
+  df %>%
+  select(
+    PLAYER, SEASON, POSS, rRIM_FGA_100, rRIM_FG_PCT, HT
+  ) %>%
+  filter(
+    POSS >= 686,
+    HT <= 77,
+    PLAYER %in% c("Dylan Harper", "John Wall", "Derrick Rose"),
+    SEASON %in% c("2025-26", "2008-09", "2010-11")
+  ) %>%
+  arrange(
+    SEASON
+  ) %>%
+  mutate(
+    rRIM_FGA_100 = round(rRIM_FGA_100, 1),
+    rRIM_FG_PCT = round(rRIM_FG_PCT*100, 1)
+  ) %>%
+  dplyr::distinct(PLAYER, .keep_all = T) %>%
+  `rownames<-`(
+    1:nrow(.)
+  ) %>% View
+```
+
+# Save Project Data
+
+```{r save_data}
+# saveRDS(df_raw, "df_raw.rds")
+# saveRDS(df_bios, "df_bios.rds")
+# saveRDS(df_poss, "df_poss.rds")
+```
